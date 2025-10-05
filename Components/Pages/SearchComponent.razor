@@ -1,0 +1,42 @@
+﻿@page "/Searchproducts/{query}"
+@using Blazor.Model
+@using Blazor.Services
+@inject ViewModelService v
+@inject Blazor.Services.ProductService productService
+
+<PageTitle>FashioNest</PageTitle>
+
+<Categories></Categories>
+
+@if (products.Count==0)
+{
+    <div class="no-products-message">No such product is found..........</div>
+}
+else
+{
+    <Category_com products="products"></Category_com>
+}
+
+@code {
+    [Parameter]
+    public string query { get; set; }
+
+    public List<Product> products { get; set; } = new List<Product>();
+
+    protected override void OnParametersSet()
+    {
+        // Call the synchronous method to get the products
+        products = productService.SearchProducts(query);  // Direct call, no need for async/await
+    }
+}
+
+<style>
+    .no-products-message {
+        margin-left: 50px;
+        font-size: 18px;
+       color:black;
+        
+    }
+
+   
+</style>

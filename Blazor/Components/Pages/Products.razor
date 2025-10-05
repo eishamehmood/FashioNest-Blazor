@@ -1,0 +1,37 @@
+﻿@page "/"
+@page "/products"
+@using Blazor.Model;
+@using Blazor.Services
+@inject ViewModelService v
+
+<p>x</p>
+
+<Categories selectedCategory="FilteredProducts"></Categories>
+<Category_com products="products"></Category_com>
+
+@code {
+    string x = "eisha";
+    public ViewModel viewModel { get; set; }
+    public List<Product> products { get; set; }
+
+    protected override async Task OnInitializedAsync()
+    {
+        viewModel = new ViewModel();
+        viewModel.Products = v.GetProducts();
+        viewModel.Categories = v.GetCategories();
+        products = v.FilteredProducts;
+
+        await Task.CompletedTask;
+    }
+
+    public void FilteredProducts(string category)
+    {
+        x = category;
+        
+
+        v.UpdateFilteredProducts(category);
+        products = v.FilteredProducts; // Update the products list based on the selected category
+
+        StateHasChanged();
+    }
+}

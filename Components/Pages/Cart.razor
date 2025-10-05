@@ -1,0 +1,169 @@
+﻿@page "/cart"
+@using Blazor.Model;
+@inject NavigationManager nv
+@inject Blazor.Services.CartService CartService
+@layout Blazor.Components.Layout.NullLayout
+<PageTitle>FashioNest</PageTitle>
+
+@if (p != null && CartService.GetTotalProducts() > 0)
+{
+    <div class="panel panel-info">
+        <div class="panel-heading">
+            <h5 class="panel-title">Order Summary</h5>
+        </div>
+        <div class="panel-body">
+            <div id="update-message">
+            </div>
+            <table class="table table-striped table-hover ">
+                <thead>
+                    <tr>
+                        <th>
+                            
+                        </th>
+                        <th>
+                            Item Name
+                        </th>
+                        <th>
+                            Price (each)
+                        </th>
+                        <th>
+                            Quantity
+                        </th>
+                        <th></th>
+                    </tr>
+                </thead>
+                @foreach (var product in p)
+                {
+                    <tr>
+                        <td>
+                            <img src="@($"{nv.BaseUri.TrimEnd('/')}{product.ImageUrl}")" class="img-fluid cart-product-img" alt="product1">
+
+                        </td>
+                        <td>
+                            @product.Name
+                        </td>
+                        <td>
+                            @product.Quantity
+                        </td>
+                        <td>
+                            @product.Price <span class="close">&#10005;</span>
+                        </td>
+                        <td>
+                            <button style="cursor:pointer" @onclick="(()=> removeFromCart(product))"></button>
+                        </td>
+                    </tr>
+                }
+                <tr class="info">
+                    <td></td>
+                    <td></td>
+                    <td></td>
+                    <td id="cart-total">
+                        Total : @totalbill.ToString("N2") $
+                    </td>
+                </tr>
+            </table>
+
+            <div class="d-flex justify-content-between align-items-center">
+                <!-- Back to Shop (left edge) -->
+                <div class="back-to-shop">
+                    <a @onclick="NavigateToShop">&leftarrow;</a>
+                    <span class="text-muted">Back to shop</span>
+                </div>
+
+                <!-- Checkout Button (right edge) -->
+                <a @onclick="Checkout" class="btn btn-dark checkout-btn">
+                    <span style="color:white">CHECK OUT</span>
+                </a>
+            </div>
+
+
+        </div>
+    </div>
+}
+else
+{
+    <div class="custom-bg">
+        <p>There are no items in your cart currently. Please shop for something and add items..</p>
+    </div>
+}
+
+@code
+{
+    public List<Product> p = new List<Product>();
+    public decimal totalbill { get; set; }
+    protected override void OnInitialized()
+    {
+        p = CartService.GetCartItems();
+        totalbill = CartService.GetTotalPrice();
+        // Subscribe to the OnCartUpdated event to refresh the cart items on changes
+        CartService.OnCartUpdated += StateHasChanged;
+
+    }
+
+    private void removeFromCart(Product product)
+    {
+        CartService.RemoveFromCart(product);
+        p = CartService.GetCartItems();
+        totalbill = CartService.GetTotalPrice();
+    }
+
+
+    private void NavigateToShop()
+    {
+        nv.NavigateTo("/products");
+    }
+
+    private void Checkout()
+    {
+
+        nv.NavigateTo($"/checkout");
+    }
+
+    public void Dispose()
+    {
+        CartService.OnCartUpdated -= StateHasChanged;
+    }
+
+}
+
+<style>
+    .cart-product-img {
+        width: 70px; /* Set a fixed width for the image */
+        height: auto; /* Maintain aspect ratio */
+        border-radius: 8px; /* Optional: Add border-radius for rounded corners */
+        margin-right: 10px; /* Space between image and text */
+        object-fit: cover; /* Ensure image is cropped to fit the container */
+    }
+
+    /* Ensure both items are spaced out across the container */
+    .d-flex {
+        display: flex;
+        justify-content: space-between; /* Distributes space between the items */
+        align-items: center; /* Vertically center items */
+        width: 100%; /* Ensures the full width is used */
+    }
+
+    /* Style for the Checkout button */
+    .checkout-btn {
+        width: 150px; /* Set a fixed width for the checkout button */
+        text-align: center; /* Center the text inside the button */
+        padding: 10px; /* Adds some padding around the text */
+    }
+
+    /* Optional: Style for Back to Shop section */
+    .back-to-shop a {
+        font-size: 20px; /* Increases the size of the left arrow */
+        margin-right: 10px; /* Adds spacing between the arrow and the text */
+    }
+
+    .text-muted {
+        font-size: 14px; /* Adjusts the size of the "Back to shop" text */
+        color: #6c757d; /* Optional: ensures muted color is applied */
+    }
+
+</style>
+
+
+
+
+

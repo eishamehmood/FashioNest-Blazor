@@ -1,0 +1,143 @@
+﻿@page "/add-product"
+@inject NavigationManager NavigationManager
+@inject Blazor.Services.ProductService ProductService
+@inject Blazor.Services.CategoryService categoryService
+@using Blazor.Model
+
+<h3>Add New Product</h3>
+
+<div class="container mt-4">
+    <div class="card shadow-sm">
+        <div class="card-header bg-primary text-white">
+            <h5 class="mb-0">Product Details</h5>
+        </div>
+        <div class="card-body">
+            <EditForm Model="product" OnValidSubmit="HandleValidSubmit" enctype="multipart/form-data">
+                <DataAnnotationsValidator />
+                <ValidationSummary />
+
+                <div class="mb-3">
+                    <label for="Id" class="form-label">Product ID</label>
+                    <InputText id="Id" class="form-control" @bind-Value="product.Id" />
+                </div>
+
+                <div class="mb-3">
+                    <label for="Name" class="form-label">Name</label>
+                    <InputText id="Name" class="form-control" @bind-Value="product.Name" />
+                </div>
+                <div class="mb-3">
+                    <label for="Type" class="form-label">Category: </label>
+                    <select id="Type" class="form-control" @bind="product.Type">
+                        <option value="">-- Select a Category --</option>
+                        @foreach (var category in cat)
+                        {
+                            <option value="@category.Type">@category.Type</option>
+                        }
+                    </select>
+                </div>
+
+
+                <div class="mb-3">
+                    <label for="Price" class="form-label">Price</label>
+                    <InputNumber id="Price" class="form-control" @bind-Value="product.Price" />
+                </div>
+
+                <div class="mb-3">
+                    <label for="Quantity" class="form-label">Quantity</label>
+                    <InputNumber id="Quantity" class="form-control" @bind-Value="product.Quantity" />
+                </div>
+
+     
+
+                <div class="mb-3">
+                    <label for="Description" class="form-label">Description</label>
+                    <InputTextArea id="Description" class="form-control" @bind-Value="product.Description" />
+                </div>
+
+                <div class="mb-3">
+                    <label for="Color" class="form-label">Color</label>
+                    <InputText id="Color" class="form-control" @bind-Value="product.Color" />
+                </div>
+
+                <div class="mb-3">
+                    <label for="FabricMaterial" class="form-label">Fabric Material</label>
+                    <InputText id="FabricMaterial" class="form-control" @bind-Value="product.FabricMaterial" />
+                </div>
+
+               <div class="mb-3">
+        <label for="ImageFile" class="form-label">Choose File</label>
+        <InputFile id="ImageFile" OnChange="HandleFileSelected" />
+    </div>
+
+                <button type="submit" class="btn btn-success">Add Product</button>
+            </EditForm>
+
+            @if (!string.IsNullOrEmpty(successMessage))
+            {
+                <div class="alert alert-success mt-3">@successMessage</div>
+            }
+        </div>
+    </div>
+</div>
+
+@code {
+    private Product product = new Product();
+
+    public List<Category> cat = new List<Category>();
+
+    protected override void OnParametersSet()
+    {
+        cat = categoryService.GetAllCategories();
+    }
+    private string successMessage;
+
+    private async Task HandleValidSubmit()
+    {
+        try
+        {
+            // Call the service to create the product
+            ProductService.CreateProduct(product);
+            successMessage = "Product created successfully!";
+            NavigationManager.NavigateTo("/admin");
+        }
+        catch (Exception ex)
+        {
+            successMessage = $"Error: {ex.Message}";
+        }
+    }
+
+    private async Task HandleFileSelected(InputFileChangeEventArgs e)
+    {
+        var file = e.File;
+
+        // Get the wwwRoot path dynamically
+        string wwwRoot = Path.Combine(Directory.GetCurrentDirectory(), "wwwroot");
+        string folderPath = Path.Combine(wwwRoot, "UploadedFiles");
+
+        // Ensure the directory exists
+        if (!Directory.Exists(folderPath))
+        {
+            Directory.CreateDirectory(folderPath);
+        }
+
+        // Get the file's name and construct the full path for saving the file
+        string fileName = Path.GetFileName(file.Name);
+        string fullFilePath = Path.Combine(folderPath, fileName);
+
+        // Open the file's stream and save it to the server
+        using (var fileStream = new FileStream(fullFilePath, FileMode.Create))
+        {
+            // Using OpenReadStream() instead of CopyToAsync
+            await file.OpenReadStream().CopyToAsync(fileStream);
+        }
+
+        // Set the product's ImageUrl to the relative path
+        string imageUrl = Path.Combine("UploadedFiles", fileName).Replace('\\', '/');
+        product.ImageUrl = "/" + imageUrl;
+
+        Console.WriteLine($"File uploaded successfully: {fileName}");
+    }
+
+
+
+}

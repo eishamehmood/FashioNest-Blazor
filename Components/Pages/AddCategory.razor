@@ -1,0 +1,59 @@
+﻿@page "/add-category"
+@inject NavigationManager NavigationManager
+@inject Blazor.Services.CategoryService CategoryService
+@using Blazor.Model
+
+<h3>Add New Category</h3>
+
+<div class="container mt-4">
+    <div class="card shadow-sm">
+        <div class="card-header bg-primary text-white">
+            <h5 class="mb-0">Category Details</h5>
+        </div>
+        <div class="card-body">
+            <EditForm Model="category" OnValidSubmit="HandleValidSubmit">
+                <DataAnnotationsValidator />
+                <ValidationSummary />
+
+                <!-- Category ID -->
+                <div class="mb-3">
+                    <label for="Id" class="form-label">Category ID</label>
+                    <InputText id="Id" class="form-control" @bind-Value="category.Id" />
+                </div>
+
+                <!-- Category Type -->
+                <div class="mb-3">
+                    <label for="Type" class="form-label">Category Type</label>
+                    <InputText id="Type" class="form-control" @bind-Value="category.Type" />
+                </div>
+
+                <button type="submit" class="btn btn-success">Add Category</button>
+            </EditForm>
+
+            @if (!string.IsNullOrEmpty(successMessage))
+            {
+                <div class="alert alert-success mt-3">@successMessage</div>
+            }
+        </div>
+    </div>
+</div>
+
+@code {
+    private Category category = new Category();
+    private string successMessage;
+
+    private async Task HandleValidSubmit()
+    {
+        try
+        {
+            // Call the service to create the category
+            CategoryService.CreateCategory(category);
+            successMessage = "Category created successfully!";
+            
+        }
+        catch (Exception ex)
+        {
+            successMessage = $"Error: {ex.Message}";
+        }
+    }
+}

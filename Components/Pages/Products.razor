@@ -1,0 +1,65 @@
+﻿
+@page "/products/{category}"
+@using Blazor.Model;
+@using Blazor.Services
+@inject ViewModelService v
+
+
+
+<Categories></Categories>
+<Category_com products="products"></Category_com>
+
+@code {
+
+    public ViewModel viewModel { get; set; }
+    public List<Product> products { get; set; }
+    [Parameter]
+    public string category{ get; set; }
+
+
+    protected override async Task OnInitializedAsync()
+    {
+        viewModel = new ViewModel();
+        viewModel.Products = v.GetProducts();
+        viewModel.Categories = v.GetCategories();
+        products = v.FilteredProducts;
+        StateHasChanged();
+
+        await Task.CompletedTask;
+    }
+
+    protected override async Task OnParametersSetAsync()
+    {
+        viewModel = new ViewModel();
+        viewModel.Products = v.GetProducts();
+        viewModel.Categories = v.GetCategories();
+        products = v.FilteredProducts;
+
+        // Call the filtering function whenever category changes
+        FilteredProducts();
+        StateHasChanged();
+
+        await base.OnParametersSetAsync();
+    }
+
+    // public void FilteredProducts(string category)
+    // {
+       
+        
+
+    //     v.UpdateFilteredProducts(category);
+    //     products = v.FilteredProducts; // Update the products list based on the selected category
+
+    //     StateHasChanged();
+    // }
+    public void FilteredProducts()
+    {
+       
+        
+
+        v.UpdateFilteredProducts(category);
+        products = v.FilteredProducts; // Update the products list based on the selected category
+
+        StateHasChanged();
+    }
+}

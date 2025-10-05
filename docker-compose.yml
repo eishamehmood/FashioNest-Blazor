@@ -1,0 +1,37 @@
+﻿services:
+  FashioNestDB:
+    container_name: FashioNestBlazorDbContainer   # Updated container name
+    image: fashionestimage-db           # Updated image name
+    build:
+      context: .
+      dockerfile: Dockerfile.sqlserver
+    ports:
+      - 1434:1433                       # New port mapping (avoid conflict with existing setup)
+    environment:
+      - ACCEPT_EULA=Y
+      - MSSQL_SA_PASSWORD=Dotnet@123
+    networks:
+      - CustomNetwork
+    volumes:
+      - sqlserver_data_v2:/var/opt/mssql  # New volume name
+      - C:\Backups:/var/opt/mssql/backup
+
+  FashioNest:
+    container_name: FashioNestBlazor-container      # Updated container name
+    ports:
+      - 5001:8080                         # New port mapping
+    image: fashionestimage            # Updated image name
+    build:
+      context: .
+      dockerfile: Dockerfile
+    depends_on:
+      - FashioNestDB
+    networks:
+      - CustomNetwork
+
+networks:
+  CustomNetwork:
+    driver: bridge
+
+volumes:
+  sqlserver_data_v2:                      # New volume name

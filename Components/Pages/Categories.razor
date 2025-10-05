@@ -1,0 +1,78 @@
+﻿@using Blazor.Model;
+@using Blazor.Services
+@inject ViewModelService v
+@inject NavigationManager nv
+
+<PageTitle>FashioNest</PageTitle>
+
+
+<div class="container mt-4 mb-3">
+    <div class="row">
+        <div class="col-12">
+            <ul class="list-unstyled d-flex flex-wrap styles justify-content-center">
+                @foreach (var c in viewModel.Categories)
+                {
+                    <li>
+                        <div class="col-2">
+                            @if (currentCategory == c.Type)
+                            {
+                                <button class="list-category btn" @onclick="() => NavigateToCategory(c.Type)" style="border:none; background:none; color:black;font-size: 0.85rem;">
+                                    @c.Type.ToUpper()
+                                </button>
+                            }
+                            else
+                            {
+                                <button class="list-category btn" @onclick="() => NavigateToCategory(c.Type)" style="border:none;font-size: 0.85rem; color: gray;">
+                                    @c.Type.ToUpper()
+                                </button>
+                            }
+                        </div>
+                    </li>
+                }
+            </ul>
+        </div>
+    </div>
+</div>
+
+@code {
+
+    private ViewModel viewModel { get; set; }
+    private string currentCategory;
+
+    // [Parameter]
+    // public EventCallback<string> selectedCategory { get; set; }
+
+    // public async Task NavigateToCategory(string category)
+    // {
+    //     currentCategory = category;
+    //     if (selectedCategory.HasDelegate)
+    //     {
+    //         await selectedCategory.InvokeAsync(category); // Update the parent with the selected category
+    //     }
+
+    //     StateHasChanged();
+    // }
+
+    public async Task NavigateToCategory(string category)
+    {
+        currentCategory = category;
+
+        nv.NavigateTo($"/products/{category}");
+
+        StateHasChanged();
+    }
+
+  
+    protected override  async void OnInitialized()
+    {
+        viewModel = new ViewModel
+            {
+                Products = v.GetProducts(),
+                Categories = v.GetCategories()
+            };
+    }
+
+
+
+
+}

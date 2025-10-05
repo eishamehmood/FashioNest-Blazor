@@ -1,0 +1,144 @@
+﻿@page "/ProductDetails"
+@using Blazor.Model;
+@using Blazor.Services
+@inject NavigationManager nv
+@inject ViewModelService v
+@inject CartService CartService
+<PageTitle>FashioNest</PageTitle>
+
+<Categories></Categories>
+
+
+<div class="container mt-5 ">
+    <div class="row">
+
+        <div class="col-md-4">
+
+            <img src="@($"{nv.BaseUri.TrimEnd('/')}{p.ImageUrl}")" class="card-img-top img-fluid" alt="product1">
+        </div>
+
+        <div class="col-md-7 ml-md-4 mt-sm-4 mt-md-0">
+            <h3>@p.Name</h3>
+            <p><strong>Price:</strong> $@p.Price</p>
+            <p><strong>Left in Stock:</strong> @p.Quantity orders in stock</p>
+            <p>@p.Description.</p>
+            <ul>
+                <li><strong>Category:</strong>@p.Type </li>
+                <li><strong>Color:</strong> @p.Color</li>
+                <li><strong>Material:</strong> @p.FabricMaterial</li>
+
+            </ul>
+
+            <div class="form-group">
+
+            
+                <!-- 1 dec 2024 this is just for UI I have not included the add to cart functionality Add input field for quantity -->
+                <div class="quantity-section mb-2" style="display: flex;">
+                    <span class="quantity"><strong>Qunatity:</strong> </span>
+                    <button type="button" class="btn btn-light btn-sm"
+                            @onclick="() => DecreaseQuantity(p.Id)"
+                            style="border:none; padding: 5px 10px;">
+                        -
+                    </button>
+                    <input type="number"
+                           value="@GetQuantity(p.Id)"
+                           min="1"
+                           max="@p.Quantity"
+                           style="width: 50px; text-align: center; margin: 0 10px; border: 1px solid #ccc; border-radius: 5px;"
+                           readonly />
+                    <button type="button" class="btn btn-light btn-sm"
+                            @onclick="() => IncreaseQuantity(p.Id, p.Quantity)"
+                            style="border:none; padding: 5px 10px;">
+                        +
+                    </button>
+                </div>
+
+                <!-- Update "Add to Cart" button styling -->
+                <button type="submit" class="btn btn-dark mt-2 mb-3" style="width: 100%;" @onclick="() => AddToCart(p, GetQuantity(p.Id))">
+                    Add to Cart
+                </button>
+            </div>
+
+        </div>
+
+    </div>
+</div>
+
+@code {
+    
+    public Product p { get; set; }
+    protected override void OnInitialized()
+    {
+        p = v.CurrentProduct;
+        // Use the product object as needed
+    }
+
+    private Dictionary<string, int> quantities = new();
+
+    // Get the current quantity for a product
+    private int GetQuantity(string productId)
+    {
+        // Default quantity to 1 if not already set
+        if (!quantities.ContainsKey(productId))
+        {
+            quantities[productId] = 1;
+        }
+        return quantities[productId];
+    }
+
+    // Add the product to the cart with the selected quantity
+    private async Task AddToCart(Product product, int userQuantity)
+    {
+        // Create a temporary object to pass to the cart service
+        Product cartItem = new Product()
+            {
+                Id = product.Id,
+                Name = product.Name,
+                Type=product.Type,
+                Description = product.Description,
+                Price = product.Price,
+                Quantity = userQuantity,
+                ImageUrl = product.ImageUrl,
+                Color=product.Color,
+                FabricMaterial=product.FabricMaterial
+            };
+
+        // Call the cart service, passing only the selected quantity
+        CartService.AddToCart(cartItem);
+
+        // Notify the user or update the cart UI here
+
+    }
+
+    // Increase quantity for a product, ensuring it does not exceed max
+    private void IncreaseQuantity(string productId, int maxQuantity)
+    {
+        if (GetQuantity(productId) < maxQuantity)
+        {
+            quantities[productId]++;
+        }
+    }
+
+    // Decrease quantity for a product, ensuring it does not go below 1
+    private void DecreaseQuantity(string productId)
+    {
+        if (GetQuantity(productId) > 1)
+        {
+            quantities[productId]--;
+        }
+    }
+    
+
+
+}
+
+
+
+<style>
+    .product-image {
+        max-width: 100%;
+        height: auto;
+    }
+</style>
+
+<link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.3.1/css/bootstrap.min.css">
